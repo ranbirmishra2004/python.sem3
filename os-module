@@ -1,0 +1,203 @@
+# Q14: Rename, copy, and delete files using os module with exception handling
+
+import os
+import shutil
+
+class FileManager:
+    """Class to manage file operations with proper exception handling"""
+    
+    @staticmethod
+    def rename_file(old_name, new_name):
+        """Rename a file with exception handling"""
+        try:
+            # Check if source file exists
+            if not os.path.exists(old_name):
+                raise FileNotFoundError(f"Source file '{old_name}' does not exist")
+            
+            # Check if destination file already exists
+            if os.path.exists(new_name):
+                response = input(f"File '{new_name}' already exists. Overwrite? (y/n): ")
+                if response.lower() != 'y':
+                    print("Rename operation cancelled.")
+                    return False
+            
+            # Rename the file
+            os.rename(old_name, new_name)
+            print(f"✓ Successfully renamed '{old_name}' to '{new_name}'")
+            return True
+            
+        except FileNotFoundError as e:
+            print(f"Error: {e}")
+            return False
+        except PermissionError:
+            print(f"Error: Permission denied. Cannot rename '{old_name}'")
+            return False
+        except OSError as e:
+            print(f"Error: {e}")
+            return False
+        except Exception as e:
+            print(f"Unexpected error: {e}")
+            return False
+    
+    @staticmethod
+    def copy_file(source, destination):
+        """Copy a file with exception handling"""
+        try:
+            # Check if source file exists
+            if not os.path.exists(source):
+                raise FileNotFoundError(f"Source file '{source}' does not exist")
+            
+            # Check if source is a file (not directory)
+            if not os.path.isfile(source):
+                raise ValueError(f"'{source}' is not a file")
+            
+            # Check if destination already exists
+            if os.path.exists(destination):
+                response = input(f"File '{destination}' already exists. Overwrite? (y/n): ")
+                if response.lower() != 'y':
+                    print("Copy operation cancelled.")
+                    return False
+            
+            # Copy the file
+            shutil.copy2(source, destination)
+            print(f"✓ Successfully copied '{source}' to '{destination}'")
+            
+            # Display file size
+            size = os.path.getsize(destination)
+            print(f"  File size: {size} bytes")
+            return True
+            
+        except FileNotFoundError as e:
+            print(f"Error: {e}")
+            return False
+        except PermissionError:
+            print(f"Error: Permission denied. Cannot copy '{source}'")
+            return False
+        except shutil.Error as e:
+            print(f"Error during copy: {e}")
+            return False
+        except OSError as e:
+            print(f"Error: {e}")
+            return False
+        except Exception as e:
+            print(f"Unexpected error: {e}")
+            return False
+    
+    @staticmethod
+    def delete_file(filename):
+        """Delete a file with exception handling"""
+        try:
+            # Check if file exists
+            if not os.path.exists(filename):
+                raise FileNotFoundError(f"File '{filename}' does not exist")
+            
+            # Check if it's a file (not directory)
+            if not os.path.isfile(filename):
+                raise ValueError(f"'{filename}' is not a file")
+            
+            # Confirm deletion
+            response = input(f"Are you sure you want to delete '{filename}'? (y/n): ")
+            if response.lower() != 'y':
+                print("Delete operation cancelled.")
+                return False
+            
+            # Delete the file
+            os.remove(filename)
+            print(f"✓ Successfully deleted '{filename}'")
+            return True
+            
+        except FileNotFoundError as e:
+            print(f"Error: {e}")
+            return False
+        except PermissionError:
+            print(f"Error: Permission denied. Cannot delete '{filename}'")
+            return False
+        except OSError as e:
+            print(f"Error: {e}")
+            return False
+        except Exception as e:
+            print(f"Unexpected error: {e}")
+            return False
+    
+    @staticmethod
+    def file_info(filename):
+        """Display information about a file"""
+        try:
+            if not os.path.exists(filename):
+                print(f"File '{filename}' does not exist")
+                return
+            
+            stat_info = os.stat(filename)
+            print(f"\nFile Information: {filename}")
+            print("-" * 50)
+            print(f"Size: {stat_info.st_size} bytes")
+            print(f"Created: {stat_info.st_ctime}")
+            print(f"Modified: {stat_info.st_mtime}")
+            print(f"Accessed: {stat_info.st_atime}")
+            print("-" * 50)
+            
+        except Exception as e:
+            print(f"Error getting file info: {e}")
+
+
+# Demo program
+if __name__ == "__main__":
+    print("="*70)
+    print("FILE OPERATIONS MANAGER (with Exception Handling)")
+    print("="*70 + "\n")
+    
+    fm = FileManager()
+    
+    # Create sample files for demonstration
+    print("Setting up demo files...")
+    sample_files = ['original.txt', 'document.txt', 'data.txt']
+    
+    for filename in sample_files:
+        with open(filename, 'w') as f:
+            f.write(f"This is a sample content for {filename}\n")
+            f.write("Python file operations demonstration.\n")
+    
+    print("✓ Created sample files:", ", ".join(sample_files))
+    print("\n" + "="*70 + "\n")
+    
+    # Demonstration 1: Rename file
+    print("--- OPERATION 1: RENAME FILE ---")
+    print("Renaming 'original.txt' to 'renamed.txt'")
+    input("Press Enter to continue (will ask for confirmation)...")
+    fm.rename_file('original.txt', 'renamed.txt')
+    print()
+    
+    # Demonstration 2: Copy file
+    print("--- OPERATION 2: COPY FILE ---")
+    print("Copying 'document.txt' to 'document_backup.txt'")
+    input("Press Enter to continue (will ask for confirmation)...")
+    fm.copy_file('document.txt', 'document_backup.txt')
+    print()
+    
+    # Demonstration 3: File information
+    print("--- OPERATION 3: FILE INFORMATION ---")
+    fm.file_info('document_backup.txt')
+    print()
+    
+    # Demonstration 4: Delete file
+    print("--- OPERATION 4: DELETE FILE ---")
+    print("Deleting 'data.txt'")
+    input("Press Enter to continue (will ask for confirmation)...")
+    fm.delete_file('data.txt')
+    print()
+    
+    # Demonstration 5: Error handling - try to delete non-existent file
+    print("--- OPERATION 5: ERROR HANDLING DEMO ---")
+    print("Attempting to delete non-existent file 'nonexistent.txt'")
+    fm.delete_file('nonexistent.txt')
+    print()
+    
+    # List remaining files
+    print("="*70)
+    print("Remaining files in current directory:")
+    for f in ['renamed.txt', 'document.txt', 'document_backup.txt', 'data.txt']:
+        if os.path.exists(f):
+            print(f"  ✓ {f}")
+        else:
+            print(f"  ✗ {f} (deleted)")
+    print("="*70)
